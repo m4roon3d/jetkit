@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetkit</title>
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#fff;--ink:#16181d;--muted:#6b7280;--line:#e5e7eb;--soft:#f1f3f6;
+  --accent:#7c3aed;--accent-soft:#ede9fe;--danger:#dc2626;--danger-soft:#fee2e2;--ok:#059669;--ok-soft:#d1fae5;--warn:#b45309;--warn-soft:#fef3c7;
+  --info:#2563eb;--info-soft:#dbeafe;--bar:#c4b5fd;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--panel:#171a21;--ink:#e8eaee;--muted:#9097a3;--line:#262b35;--soft:#1e222b;
+  --accent:#a78bfa;--accent-soft:#2e1f57;--danger:#f87171;--danger-soft:#3b1d1d;--ok:#34d399;--ok-soft:#12362b;--warn:#fbbf24;--warn-soft:#3b2f12;
+  --info:#60a5fa;--info-soft:#1e3a5f;--bar:#5b3fb0;
+}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.pill.admin{background:var(--ok-soft);color:var(--ok)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{padding:18px 24px 110px;max-width:1200px;margin:0 auto}
+.intro{color:var(--muted);margin:0 0 14px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:3px 10px;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--muted);padding:6px 12px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.spin{width:14px;height:14px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+.loading{padding:50px;text-align:center;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .lbl{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.card .val{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.card .sub{font-size:12px;color:var(--muted)}
+.meter{height:7px;background:var(--soft);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.meter i.mid{background:var(--warn)}
+.meter i.hi{background:var(--danger)}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 10px;font-weight:600}
+.find{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.find.bad{border-left-color:var(--danger)}.find.warn{border-left-color:var(--warn)}.find.info{border-left-color:var(--info)}.find.ok{border-left-color:var(--ok)}
+.find .ic{font-size:16px;line-height:1.3}
+.find .t{font-weight:600}
+.find .d{color:var(--muted);font-size:13px;margin-top:2px}
+.find .fx{font-size:13px;margin-top:4px}
+.find .act{margin-left:auto;align-self:center}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+tr.group td{background:var(--soft);font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.name{font-weight:500}
+.cmd{font-size:12px;color:var(--muted);word-break:break-all;max-width:560px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-weight:500;white-space:nowrap}
+.tag.High{background:var(--danger-soft);color:var(--danger)}
+.tag.Medium{background:var(--warn-soft);color:var(--warn)}
+.tag.Low{background:var(--ok-soft);color:var(--ok)}
+.tag.admin{background:var(--info-soft);color:var(--info)}
+.tag.on{background:var(--ok-soft);color:var(--ok)}
+.tag.part{background:var(--warn-soft);color:var(--warn)}
+.tag.prot{background:var(--warn-soft);color:var(--warn)}
+.bar{width:110px;height:6px;background:var(--soft);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.switch{position:relative;width:38px;height:22px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:22px;cursor:pointer;transition:.15s}
+.switch span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--accent)}
+.switch input:checked+span:before{transform:translateX(16px)}
+.switch input:disabled+span{opacity:.5;cursor:default}
+.tweaks{display:grid;gap:8px}
+.tw{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.tw.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.tw input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px}
+.tw .body{flex:1}
+.tw .t{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tw .d{color:var(--muted);font-size:13px;margin-top:2px}
+.tw .n{font-size:12px;margin-top:4px;color:var(--warn)}
+.tw details{font-size:12px;color:var(--muted);margin-top:4px}
+.tw details div{font-family:Consolas,monospace;font-size:11px;word-break:break-all}
+.health-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.ring{--p:0;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center;flex:none}
+.ring div{width:86px;height:86px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:28px;font-weight:700}
+.specs td:first-child{color:var(--muted);width:140px;font-size:13px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+footer[hidden]{display:none}
+footer .sel{flex:1}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal{background:var(--panel);border-radius:14px;max-width:540px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 8px;text-transform:none;letter-spacing:0;font-size:17px;color:var(--ink)}
+.modal ul{max-height:240px;overflow:auto;padding-left:18px;margin:10px 0;font-size:13px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:13px;z-index:20;max-width:90vw}
+.toast.err{background:var(--danger);color:#fff}
+.banner{background:var(--info-soft);color:var(--ink);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;display:flex;gap:10px;align-items:center}
+.empty{padding:40px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+.muted{color:var(--muted)}
+.pnote{font-size:12px;color:var(--warn);margin-top:2px}
+code{font-family:Consolas,monospace;font-size:12px;background:var(--soft);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">⚡ Jetkit <small id="ver"></small></div>
+  <div class="hdr-right">
+    <span class="pill" id="adminPill"></span>
+    <button class="btn sm" id="elevBtn" hidden>Restart as administrator</button>
+    <button class="btn sm" id="undoAllBtn">Undo all changes</button>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-tab="slow" class="on">Why is it slow?</button>
+  <button data-tab="startup">Startup</button>
+  <button data-tab="tune">Tuning</button>
+  <button data-tab="health">Health</button>
+</nav>
+<main id="main"></main>
+<footer id="footer" hidden></footer>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+// ---- Bridge: native WebView2 window (jkStart) or browser fallback (fetch) ----
+const T = new URLSearchParams(location.search).get('t');
+let rid = 0; const pending = {};
+window.__jkDone = (id, r) => { const p = pending[id]; delete pending[id]; if (p) p(r); };
+function call(method, args = {}) {
+  if (typeof window.jkStart === 'function') {
+    return new Promise((res, rej) => {
+      const id = ++rid;
+      pending[id] = r => r.ok ? res(r.data) : rej(new Error(r.error || 'failed'));
+      Promise.resolve(window.jkStart(id, method, args)).catch(e => { delete pending[id]; rej(e); });
+    });
+  }
+  return fetch('/api/call', { method: 'POST', headers: { 'X-Token': T, 'Content-Type': 'application/json' }, body: JSON.stringify({ method, args }) })
+    .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'failed'); return r.data; });
+}
+if (!window.jkStart && T) setInterval(() => call('info').catch(() => {}), 20000);
+
+// ---- Helpers ----
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(n){ if(n==null||n<0) return '—'; const u=['B','KB','MB','GB','TB']; let i=0,f=n; while(f>=1024&&i<u.length-1){f/=1024;i++} return (i?f.toFixed(f<10?1:0):f)+' '+u[i]; }
+const pct = n => (n||0).toFixed(n < 10 && n > 0 ? 1 : 0) + '%';
+const lvl = p => p >= 85 ? 'hi' : p >= 65 ? 'mid' : '';
+const icon = { bad: '⛔', warn: '⚠️', info: 'ℹ️', ok: '✅' };
+let toastT;
+function toast(msg, err) { const t = $('toast'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 6000 : 3200); }
+function modal(html) { $('modal').innerHTML = html ? `<div class="modal-bg"><div class="modal">${html}</div></div>` : ''; }
+function confirmBox(title, body, okText, danger) {
+  return new Promise(res => {
+    modal(`<h3>${esc(title)}</h3><div>${body}</div><div class="actions"><button class="btn" id="mNo">Cancel</button><button class="btn ${danger ? 'danger' : 'primary'}" id="mYes">${esc(okText)}</button></div>`);
+    $('mNo').onclick = () => { modal(''); res(false); };
+    $('mYes').onclick = () => { modal(''); res(true); };
+  });
+}
+function doAction(a) {
+  if (!a) return;
+  if (a.startsWith('tab:')) return go(a.slice(4));
+  if (a.startsWith('open:')) return call('open', { target: a.slice(5) }).catch(e => toast(e.message, true));
+  if (a === 'elevate') return elevate();
+}
+const actionLabel = a => a.startsWith('tab:') ? 'Open ' + ({tune:'Tuning',startup:'Startup',slow:'Snapshot'}[a.slice(4)] || '') : a === 'elevate' ? 'Restart as admin' : 'Open settings';
+function findingHTML(f) {
+  return `<div class="find ${f.level}"><div class="ic">${icon[f.level]}</div><div><div class="t">${esc(f.title)}</div>${f.detail ? `<div class="d">${esc(f.detail)}</div>` : ''}${f.fix ? `<div class="fx">${esc(f.fix).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>` : ''}</div>${f.action ? `<button class="btn sm act" data-act="${esc(f.action)}">${esc(actionLabel(f.action))}</button>` : ''}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) doAction(b.dataset.act); });
+
+// ---- App state ----
+let INFO = {}, tab = 'slow';
+const cache = {};
+async function loadInfo() {
+  INFO = await call('info');
+  $('ver').textContent = 'v' + INFO.version + (INFO.mock ? ' · demo data' : '');
+  $('adminPill').textContent = INFO.admin ? 'Administrator' : 'Standard mode';
+  $('adminPill').className = 'pill' + (INFO.admin ? ' admin' : '');
+  $('elevBtn').hidden = INFO.admin;
+}
+async function elevate() {
+  try { await call('elevate'); toast('Restarting as administrator…'); } catch (e) { toast(e.message, true); }
+}
+$('elevBtn').onclick = elevate;
+$('undoAllBtn').onclick = async () => {
+  const ok = await confirmBox('Undo all Jetkit changes?', '<p>Every setting, service, startup app and task Jetkit changed goes back to how it was before Jetkit touched it.</p>', 'Undo all', true);
+  if (!ok) return;
+  try {
+    const r = await call('undo.all');
+    if (r.failed.length) modal(`<h3>Restored ${r.restored}, ${r.failed.length} couldn't be restored</h3><ul>${r.failed.map(f => `<li>${esc(f)}</li>`).join('')}</ul><div class="actions"><button class="btn primary" onclick="modal('')">OK</button></div>`);
+    else toast(r.restored ? `Restored ${r.restored} change(s).` : 'Nothing to undo.');
+    delete cache.startup; delete cache.tune; render();
+  } catch (e) { toast(e.message, true); }
+};
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); render(); }
+function render() { $('footer').hidden = true; ({ slow: renderSlow, startup: renderStartup, tune: renderTune, health: renderHealth })[tab](); }
+const adminBanner = need => need && !INFO.admin ? `<div class="banner">🔒 Some items need administrator rights. <button class="btn sm" data-act="elevate">Restart as administrator</button></div>` : '';
+
+// ---- Why is it slow? ----
+let slowBusy = false, liveTimer = null;
+async function runSnapshot() {
+  if (slowBusy) return; slowBusy = true;
+  if (tab === 'slow') renderSlow();
+  try { cache.slow = await call('snapshot'); cache.slowAt = new Date(); }
+  catch (e) { toast(e.message, true); }
+  slowBusy = false;
+  if (tab === 'slow') renderSlow();
+}
+function renderSlow() {
+  const s = cache.slow;
+  const live = !!liveTimer;
+  let h = `<p class="intro">A live look at what your PC is doing right now and what's slowing it down. It measures for 1.5 seconds.</p>
+  <div class="toolbar"><button class="btn primary" id="snapBtn" ${slowBusy ? 'disabled' : ''}>${slowBusy ? '<span class="spin"></span> Measuring…' : (s ? 'Check again' : 'Check now')}</button>
+  <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="liveChk" ${live ? 'checked' : ''}> Keep checking every 5 s</label>
+  <span class="spacer"></span><button class="btn sm" data-act="open:taskmgr">Task Manager</button><button class="btn sm" data-act="open:resmon">Resource Monitor</button></div>`;
+  if (!s) { h += slowBusy ? `<div class="loading"><span class="spin"></span> Measuring…</div>` : `<div class="empty">Click <b>Check now</b>.</div>`; $('main').innerHTML = h; bindSlow(); return; }
+  const memP = 100 * s.memUsed / s.memTotal, drvP = 100 * (s.driveTotal - s.driveFree) / s.driveTotal;
+  const card = (lbl, val, p, sub, right='') => `<div class="card"><div class="lbl"><span>${lbl}</span><span>${right}</span></div><div class="val">${val}</div><div class="meter"><i class="${lvl(p)}" style="width:${Math.min(100, p)}%"></i></div><div class="sub" style="margin-top:6px">${sub}</div></div>`;
+  h += `<div class="cards">
+    ${card('CPU', pct(s.cpu), s.cpu, `${s.cores} logical cores · ${esc(s.powerPlan || '')}`)}
+    ${card('Memory', pct(memP), memP, `${fmt(s.memUsed)} of ${fmt(s.memTotal)} used`)}
+    ${s.diskKnown ? card('Disk activity', pct(s.disk), s.disk, 'Time the disks were busy') : ''}
+    ${card('Space on ' + esc(s.sysDrive), fmt(s.driveFree) + ' free', drvP, `of ${fmt(s.driveTotal)}`)}
+    ${card('Uptime', (s.uptimeHours / 24).toFixed(1) + ' d', Math.min(100, s.uptimeHours / 1.68), `${s.procCount} processes running`)}
+  </div>`;
+  h += `<h3>What we found</h3>` + s.findings.map(findingHTML).join('');
+  const maxMem = Math.max(...s.apps.map(a => a.mem), 1);
+  h += `<h3>Top apps right now</h3><table><tr><th>App</th><th class="num">CPU</th><th>Memory</th><th class="num">Disk/other I/O</th></tr>` +
+    s.apps.map(a => `<tr><td><div class="name">${esc(a.name)}</div><div class="cmd">${esc(a.exe)}${a.count > 1 ? ` · ${a.count} processes` : ''}</div></td>
+    <td class="num">${a.cpu >= 0.1 ? pct(a.cpu) : '—'}</td><td><span class="bar"><i style="width:${100 * a.mem / maxMem}%"></i></span>${fmt(a.mem)}</td><td class="num">${a.io >= 1024 ? fmt(a.io) + '/s' : '—'}</td></tr>`).join('') + `</table>
+    <p class="muted" style="font-size:12px">Measured ${cache.slowAt.toLocaleTimeString()}. CPU is a share of the whole machine. Memory is private working set, the same figure Task Manager shows.</p>`;
+  $('main').innerHTML = h; bindSlow();
+}
+function bindSlow() {
+  $('snapBtn').onclick = runSnapshot;
+  $('liveChk').onchange = e => {
+    clearInterval(liveTimer); liveTimer = null;
+    if (e.target.checked) { liveTimer = setInterval(() => { if (tab === 'slow') runSnapshot(); }, 5000); runSnapshot(); }
+  };
+}
+
+// ---- Startup ----
+let stFilter = 'all', stBusy = false;
+async function loadStartup() {
+  stBusy = true; renderStartup();
+  try { cache.startup = await call('startup.list'); } catch (e) { toast(e.message, true); }
+  stBusy = false; if (tab === 'startup') renderStartup();
+}
+function renderStartup() {
+  const d = cache.startup;
+  if (!d && !stBusy) return loadStartup();
+  let h = `<p class="intro">Everything that starts by itself: apps at sign-in, background services from other companies, and scheduled tasks. Turning something off doesn't uninstall it, and you can turn it back on here at any time.</p>`;
+  if (!d) { $('main').innerHTML = h + `<div class="loading"><span class="spin"></span> Reading startup items…</div>`; return; }
+  const items = d.items, kinds = { app: 'Startup apps', service: 'Services (other companies)', task: 'Scheduled tasks (other companies)' };
+  const on = items.filter(i => i.enabled), hi = on.filter(i => i.impact === 'High');
+  h += adminBanner(items.some(i => i.admin));
+  h += `<div class="cards">
+    <div class="card"><div class="lbl">Start automatically</div><div class="val">${on.length}</div><div class="sub">of ${items.length} items</div></div>
+    <div class="card"><div class="lbl">High impact</div><div class="val" style="color:var(--danger)">${hi.length}</div><div class="sub">${hi.slice(0, 3).map(i => esc(i.name)).join(', ') || 'None'}</div></div>
+    <div class="card"><div class="lbl">Their memory now</div><div class="val">${fmt(on.reduce((a, i) => a + (i.mem || 0), 0))}</div><div class="sub">used by enabled items that are running</div></div>
+  </div>`;
+  h += `<div class="toolbar"><div class="seg">${['all', 'app', 'service', 'task'].map(k => `<button data-f="${k}" class="${stFilter === k ? 'on' : ''}">${{all:'All',app:'Apps',service:'Services',task:'Tasks'}[k]}</button>`).join('')}</div>
+    <span class="spacer"></span><button class="btn sm" id="stRefresh">${stBusy ? '<span class="spin"></span>' : 'Refresh'}</button></div>`;
+  h += `<table><tr><th style="width:56px">On</th><th>Name</th><th>Impact now</th><th class="num">Memory</th><th>Starts</th></tr>`;
+  for (const k of ['app', 'service', 'task']) {
+    if (stFilter !== 'all' && stFilter !== k) continue;
+    const list = items.filter(i => i.kind === k);
+    h += `<tr class="group"><td colspan="5">${kinds[k]} (${list.length})</td></tr>`;
+    if (!list.length) h += `<tr><td colspan="5" class="muted">None found.</td></tr>`;
+    for (const i of list) {
+      h += `<tr><td><label class="switch"><input type="checkbox" data-id="${esc(i.id)}" ${i.enabled ? 'checked' : ''}><span></span></label></td>
+      <td><div class="name">${esc(i.name)} ${i.admin ? '<span class="tag admin">admin</span>' : ''} ${i.protect ? '<span class="tag prot">careful</span>' : ''} ${i.undo ? '<span class="tag">changed by Jetkit</span>' : ''}</div>
+        <div class="cmd" title="${esc(i.command)}">${esc(i.command)}</div><div class="cmd">${esc(i.where)}</div>${i.protect ? `<div class="pnote">⚠ ${esc(i.protect)}</div>` : ''}</td>
+      <td><span class="tag ${i.impact.replace(' ', '')}">${esc(i.impact)}</span>${i.running ? `<div class="cmd">${i.cpuSecs.toFixed(0)} s CPU since start</div>` : ''}</td>
+      <td class="num">${i.running ? fmt(i.mem) : '—'}</td>
+      <td class="muted" style="font-size:12px">${esc(i.kind === 'service' ? (i.mode === 'delayed' ? 'Automatic (delayed)' : i.mode === 'auto' ? 'Automatic' : i.mode === 'manual' ? 'Manual (on demand)' : i.mode) : i.kind === 'task' ? i.trigger : 'At sign-in')}</td></tr>`;
+    }
+  }
+  h += `</table><p class="muted" style="font-size:12px">Impact is based on how much memory and CPU each item is using right now. Services switch between Automatic and Manual (Windows still starts a Manual service if something needs it).</p>`;
+  $('main').innerHTML = h;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { stFilter = b.dataset.f; renderStartup(); });
+  $('stRefresh').onclick = loadStartup;
+  document.querySelectorAll('.switch input').forEach(inp => inp.onchange = async () => {
+    const it = items.find(i => i.id === inp.dataset.id), want = inp.checked;
+    if (!want && it.protect && !(await confirmBox('Turn off ' + it.name + '?', `<p>${esc(it.protect)}</p>`, 'Turn off anyway', true))) { inp.checked = true; return; }
+    inp.disabled = true;
+    try {
+      await call('startup.set', { id: it.id, enabled: want });
+      it.enabled = want; it.undo = true; if (it.kind === 'service') it.mode = want ? 'auto' : 'manual';
+      toast(`${it.name} ${want ? 'will start automatically' : 'won\'t start automatically'}.`);
+      renderStartup();
+    } catch (e) { inp.checked = !want; inp.disabled = false; toast(e.message, true); }
+  });
+}
+
+// ---- Tuning ----
+let twBusy = false; const twSel = new Set();
+async function loadTune() {
+  twBusy = true; renderTune();
+  try { cache.tune = await call('tweaks.list'); } catch (e) { toast(e.message, true); }
+  twBusy = false; if (tab === 'tune') renderTune();
+}
+function renderTune() {
+  const list = cache.tune;
+  if (!list && !twBusy) return loadTune();
+  let h = `<p class="intro">Safe Windows settings that make it feel faster. Each one is saved before it's changed, so <b>Undo</b> puts it back exactly as it was. For extra safety, create a restore point first.</p>`;
+  if (!list) { $('main').innerHTML = h + `<div class="loading"><span class="spin"></span> Checking current settings…</div>`; return; }
+  const onCount = list.filter(t => t.on).length;
+  h += adminBanner(list.some(t => t.admin && !t.on));
+  h += `<div class="toolbar"><button class="btn" id="selRec">Select recommended</button><button class="btn" id="selNone">Clear selection</button>
+    <span class="spacer"></span><span class="muted">${onCount} of ${list.length} already on</span><button class="btn" id="rpBtn">Create restore point</button></div>`;
+  let group = '';
+  h += `<div class="tweaks">`;
+  for (const t of list) {
+    if (t.group !== group) { group = t.group; h += `<h3 style="margin:14px 0 2px">${esc(group)}</h3>`; }
+    h += `<div class="tw ${twSel.has(t.id) ? 'sel' : ''}" data-tw="${t.id}"><input type="checkbox" ${twSel.has(t.id) ? 'checked' : ''} tabindex="-1">
+      <div class="body"><div class="t">${esc(t.name)}
+        ${t.on ? '<span class="tag on">On</span>' : t.partial ? '<span class="tag part">Partly on</span>' : '<span class="tag">Off</span>'}
+        ${t.admin ? '<span class="tag admin">admin</span>' : ''} ${t.rec ? '' : '<span class="tag">optional</span>'} ${t.undo ? '<span class="tag">can undo</span>' : ''}</div>
+        <div class="d">${esc(t.desc)}</div>${t.status ? `<div class="d"><b>${esc(t.status)}</b></div>` : ''}${t.note ? `<div class="n">⚠ ${esc(t.note)}</div>` : ''}
+        ${t.details && t.details.length ? `<details onclick="event.stopPropagation()"><summary>What it changes</summary>${t.details.map(x => `<div>${esc(x)}</div>`).join('')}</details>` : ''}
+      </div></div>`;
+  }
+  h += `</div>`;
+  $('main').innerHTML = h;
+  document.querySelectorAll('[data-tw]').forEach(el => el.onclick = () => { const id = el.dataset.tw; twSel.has(id) ? twSel.delete(id) : twSel.add(id); renderTune(); });
+  $('selRec').onclick = () => { list.forEach(t => { if (t.rec && !t.on) twSel.add(t.id); }); renderTune(); };
+  $('selNone').onclick = () => { twSel.clear(); renderTune(); };
+  $('rpBtn').onclick = async () => {
+    const b = $('rpBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Creating…';
+    try { await call('restorepoint'); toast('Restore point created.'); } catch (e) { toast(e.message, true); }
+    b.disabled = false; b.textContent = 'Create restore point';
+  };
+  const f = $('footer');
+  if (twSel.size) {
+    const sel = list.filter(t => twSel.has(t.id));
+    f.innerHTML = `<div class="sel"><b>${sel.length}</b> selected${sel.some(t => t.admin) && !INFO.admin ? ' · some need administrator' : ''}</div>
+      <button class="btn" id="twUndo">Undo selected</button><button class="btn primary" id="twApply">Apply selected</button>`;
+    f.hidden = false;
+    $('twApply').onclick = () => tweakRun('tweaks.apply', sel);
+    $('twUndo').onclick = () => tweakRun('tweaks.revert', sel);
+  }
+}
+async function tweakRun(method, sel) {
+  const apply = method === 'tweaks.apply';
+  if (apply) {
+    const notes = sel.filter(t => t.note);
+    const ok = await confirmBox(`Apply ${sel.length} change(s)?`, `<ul>${sel.map(t => `<li>${esc(t.name)}</li>`).join('')}</ul>${notes.length ? `<p class="muted" style="font-size:13px">Worth knowing:</p><ul>${notes.map(t => `<li><b>${esc(t.name)}:</b> ${esc(t.note)}</li>`).join('')}</ul>` : ''}<p class="muted" style="font-size:13px">You can undo any of these later.</p>`, 'Apply');
+    if (!ok) return;
+  }
+  $('footer').innerHTML = `<div class="sel"><span class="spin"></span> ${apply ? 'Applying' : 'Undoing'}…</div>`;
+  try {
+    const res = await call(method, { ids: sel.map(t => t.id) });
+    const bad = res.filter(r => !r.ok), good = res.filter(r => r.ok);
+    good.forEach(r => twSel.delete(r.id));
+    if (bad.length) modal(`<h3>${good.length} done, ${bad.length} couldn't be ${apply ? 'applied' : 'undone'}</h3><ul>${bad.map(r => `<li><b>${esc(r.name)}:</b> ${esc(r.error)}</li>`).join('')}</ul>
+      <div class="actions">${bad.some(r => /administrator/.test(r.error)) && !INFO.admin ? '<button class="btn" data-act="elevate">Restart as administrator</button>' : ''}<button class="btn primary" onclick="modal('')">OK</button></div>`);
+    else toast(apply ? `Applied ${good.length} change(s). Some show after you sign out and back in.` : `Undid ${good.length} change(s).`);
+  } catch (e) { toast(e.message, true); }
+  delete cache.tune; loadTune();
+}
+
+// ---- Health ----
+let hBusy = false;
+async function loadHealth() {
+  hBusy = true; renderHealth();
+  try { cache.health = await call('health'); } catch (e) { toast(e.message, true); }
+  hBusy = false; if (tab === 'health') renderHealth();
+}
+function renderHealth() {
+  const d = cache.health;
+  if (!d && !hBusy) return loadHealth();
+  let h = `<p class="intro">Checks the things no setting can fix: your hardware, disk health, drivers and updates. If something here is red, that's where the real speed is.</p>`;
+  if (!d) { $('main').innerHTML = h + `<div class="loading"><span class="spin"></span> Checking your PC… (about 5 seconds)</div>`; return; }
+  const bad = d.checks.filter(c => c.level === 'bad').length, warn = d.checks.filter(c => c.level === 'warn').length;
+  const col = d.score >= 80 ? 'var(--ok)' : d.score >= 55 ? 'var(--warn)' : 'var(--danger)';
+  h += `<div class="health-top"><div class="ring" style="--p:${d.score};--c:${col}"><div>${d.score}</div></div>
+    <div><div style="font-size:18px;font-weight:650">${d.score >= 80 ? 'In good shape' : d.score >= 55 ? 'A few things to fix' : 'Needs attention'}</div>
+    <div class="muted">${bad} problem(s), ${warn} warning(s)</div><div style="margin-top:8px"><button class="btn sm" id="hRefresh">Check again</button></div></div></div>`;
+  if (d.error) h += `<div class="banner">Some details couldn't be read: ${esc(d.error)}</div>`;
+  h += `<h3>Checks</h3>` + d.checks.map(findingHTML).join('');
+  h += `<h3>Your PC</h3><table class="specs">${d.specs.map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.value)}</td></tr>`).join('')}</table>`;
+  $('main').innerHTML = h;
+  $('hRefresh').onclick = loadHealth;
+}
+
+// ---- Start ----
+$('toast').hidden = true;
+loadInfo().then(() => { render(); runSnapshot(); }).catch(e => { $('main').innerHTML = `<div class="empty">Jetkit couldn't start: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>

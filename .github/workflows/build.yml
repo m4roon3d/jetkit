@@ -1,0 +1,68 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Download and verify modules
+        run: |
+          go mod tidy
+          go mod verify
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build x64
+        run: go build -trimpath -ldflags="-s -w -H windowsgui" -o Jetkit.exe .
+        env: { GOOS: windows, GOARCH: amd64, CGO_ENABLED: '0' }
+
+      - name: Build ARM64
+        run: go build -trimpath -ldflags="-s -w -H windowsgui" -o Jetkit-arm64.exe .
+        env: { GOOS: windows, GOARCH: arm64, CGO_ENABLED: '0' }
+
+      - name: Smoke test on Windows
+        run: ./scripts/smoke-test.ps1
+
+      - name: Package
+        run: |
+          $name = "Jetkit-${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}"
+          New-Item -ItemType Directory -Force "dist/x64", "dist/arm" | Out-Null
+          Copy-Item Jetkit.exe, README.md "dist/x64/"
+          Copy-Item Jetkit-arm64.exe "dist/arm/Jetkit.exe"; Copy-Item README.md "dist/arm/"
+          Compress-Archive -Path "dist/x64/*" -DestinationPath "dist/$name-win64.zip"
+          Compress-Archive -Path "dist/arm/*" -DestinationPath "dist/$name-win-arm64.zip"
+          Get-ChildItem dist/*.zip | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jetkit-windows
+          path: dist/*.zip
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "Jetkit $tag" --generate-notes }
+          gh release upload $tag (Get-ChildItem dist/*.zip).FullName --clobber
