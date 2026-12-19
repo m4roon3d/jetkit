@@ -73,6 +73,7 @@ func runWindow() bool {
 			Width:  1200,
 			Height: 840,
 			Center: true,
+			IconId: 2, // RT_GROUP_ICON id from rsrc_windows_*.syso (manifest is 1)
 		},
 	})
 	if w == nil {

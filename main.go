@@ -17,7 +17,7 @@ import (
 	"sync"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 // Handler runs one API call. args is the raw JSON object sent by the page.
 type Handler func(args json.RawMessage) (any, error)

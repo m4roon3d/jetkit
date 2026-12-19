@@ -1,4 +1,6 @@
-# ⚡ Jetkit
+<p align="center"><img src="assets/jetkit.png" width="96" alt=""></p>
+
+# Jetkit
 
 Make Windows 10/11 feel fast again. Jetkit is one small `.exe` with nothing to install. It opens in its own window.
 
@@ -39,6 +41,16 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -H wi
 `-H windowsgui` hides the console window. Leave it out while you're debugging.
 
 `go run .` on Linux or macOS opens the interface in a browser with **demo data**. It never touches the system, so you can work on the interface anywhere. Set `JETKIT_BROWSER=1` on Windows to use a browser tab instead of the window.
+
+## Icon
+
+The logo lives in `assets/` (`jetkit.svg` for large sizes, `jetkit-small.svg` for 16–32 px). `assets/jetkit.ico` and `jetkit.exe.manifest` are built into the exe through `rsrc_windows_amd64.syso` and `rsrc_windows_arm64.syso`. Go picks these up automatically. To regenerate them after changing the icon:
+
+```sh
+go install github.com/akavel/rsrc@latest
+rsrc -arch amd64 -manifest jetkit.exe.manifest -ico assets/jetkit.ico -o rsrc_windows_amd64.syso
+rsrc -arch arm64 -manifest jetkit.exe.manifest -ico assets/jetkit.ico -o rsrc_windows_arm64.syso
+```
 
 ## How it's put together
 

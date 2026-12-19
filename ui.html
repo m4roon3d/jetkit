@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jetkit</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOWI2YmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWIyMWI2Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHJ4PSI1MiIgZmlsbD0idXJsKCNiZykiLz4KICA8cGF0aCBkPSJNMTUwIDE4IEw2MiAxNDYgTDEyMCAxNDYgTDk4IDI0MCBMMjAwIDEwMCBMMTQwIDEwMCBaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4=">
 <style>
 :root{
   --bg:#f6f7f9;--panel:#fff;--ink:#16181d;--muted:#6b7280;--line:#e5e7eb;--soft:#f1f3f6;
@@ -118,7 +119,11 @@ code{font-family:Consolas,monospace;font-size:12px;background:var(--soft);paddin
 </head>
 <body>
 <header>
-  <div class="brand">⚡ Jetkit <small id="ver"></small></div>
+  <div class="brand"><svg width="24" height="24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs><linearGradient id="jkbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b6bff"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="url(#jkbg)"/>
+  <path d="M150 18 L62 146 L120 146 L98 240 L200 100 L140 100 Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+</svg> Jetkit <small id="ver"></small></div>
   <div class="hdr-right">
     <span class="pill" id="adminPill"></span>
     <button class="btn sm" id="elevBtn" hidden>Restart as administrator</button>
